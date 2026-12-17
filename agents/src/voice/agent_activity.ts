@@ -5190,6 +5190,8 @@ export class AgentActivity implements RecognitionHooks {
     const onFirstFrame = (startedAt: number = Date.now()) => {
       if (startedSpeakingAt !== undefined) return;
       startedSpeakingAt = startedAt;
+      if (!this.tryStartAgentSpeech(stateLease, startedAt)) return;
+      // only a reply that starts as the agent's speech answers the user
       if (speechHandle.inputDetails.modality === 'audio') {
         const speechEndedAt = this.realtimeUserSpeechEndedAt;
         if (
@@ -5203,7 +5205,6 @@ export class AgentActivity implements RecognitionHooks {
         // a late end of speech must not make the same speech count for another reply
         this.realtimeUserInputAnsweredAt = Math.max(this.realtimeUserInputAnsweredAt, startedAt);
       }
-      if (!this.tryStartAgentSpeech(stateLease, startedAt)) return;
       if (this.audioRecognition) {
         this.audioRecognition.onStartOfAgentSpeech(startedAt);
       }
